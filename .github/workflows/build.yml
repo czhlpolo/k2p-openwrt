@@ -33,6 +33,7 @@ jobs:
           sed -i '/helloworld/d' feeds.conf.default
           echo "src-git helloworld https://github.com/fw876/helloworld.git" >> feeds.conf.default
           ./scripts/feeds update -a
+          sed -i 's/+nping//g' feeds/helloworld/luci-app-ssr-plus/Makefile
           ./scripts/feeds install -a
 
       - name: Load config & customize LAN IP
@@ -58,6 +59,7 @@ jobs:
       - name: Check output firmware
         run: |
           ls -lh openwrt/bin/targets/ramips/mt7621/
+          test -n "$(find openwrt/bin/targets/ramips/mt7621/ -name '*phicomm_k2p-squashfs-sysupgrade.bin')" || (echo "ERROR: squashfs-sysupgrade.bin was not generated (likely oversize)!" && exit 1)
 
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
